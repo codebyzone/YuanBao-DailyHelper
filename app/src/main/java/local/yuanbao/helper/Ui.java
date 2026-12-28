@@ -121,6 +121,55 @@ final class Ui {
         }
         return top/12+"-"+bottom/12+rows;
     }
+    private static final String[] WELFARE_SCROLL_ANCHORS={
+            "规则","奖品记录","兑换商城","签到提醒","去提问","换一波","探索更多任务","当日凌晨0点更新任务",
+            "去邀请","去写作","去拍题","去P图","去体验","去参与","去参加","已领取","今日已完成","已体验",
+            "已完成","已提问"
+    };
+    private static boolean isWelfareScrollAnchor(String t){
+        for(String id:Rules.IDS)if(Rules.matchesTask(t,id))return true;
+        for(String key:WELFARE_SCROLL_ANCHORS)if(t.contains(key))return true;
+        return false;
+    }
+    private static boolean inHorizontalCarousel(Node n){
+        for(Node p=n.parent;p!=null;p=p.parent){
+            if(p.cls!=null&&(p.cls.contains("HorizontalScrollView")||p.cls.contains("ViewPager")))return true;
+        }
+        return false;
+    }
+    /** Vertical scroll fingerprint for welfare center, ignoring horizontal promo carousels and live countdowns. */
+    String welfareScrollFingerprint(){
+        Map<Integer,Set<String>> bandLabels=new HashMap<>();
+        for(Node n:nodes){
+            if(!n.visibleBox()||inHorizontalCarousel(n))continue;
+            for(String label:new String[]{n.text,n.desc}){
+                String t=COUNTDOWN.matcher(Rules.normalized(label)).replaceAll("<T>");
+                if(t.isEmpty()||isWelfareScrollAnchor(t))continue;
+                int band=n.rect.top/48;
+                bandLabels.computeIfAbsent(band,k->new HashSet<>()).add(t);
+            }
+        }
+        StringBuilder rows=new StringBuilder();
+        int top=Integer.MAX_VALUE,bottom=0;
+        for(Node n:nodes){
+            if(!n.visibleBox())continue;
+            top=Math.min(top,n.rect.top);bottom=Math.max(bottom,n.rect.bottom);
+            boolean skipHorizontal=inHorizontalCarousel(n);
+            for(String label:new String[]{n.text,n.desc}){
+                String t=COUNTDOWN.matcher(Rules.normalized(label)).replaceAll("<T>");
+                if(t.isEmpty())continue;
+                boolean anchor=isWelfareScrollAnchor(t);
+                if(!anchor){
+                    if(skipHorizontal)continue;
+                    Set<String> siblings=bandLabels.get(n.rect.top/48);
+                    if(siblings!=null&&siblings.size()>=3)continue;
+                }
+                String key=t.length()<=60?t:(t.substring(0,48)+"#"+Integer.toHexString(t.hashCode()));
+                rows.append('|').append(t.length()).append(':').append(key).append('@').append(n.rect.top/24);
+            }
+        }
+        return top/12+"-"+bottom/12+rows;
+    }
     boolean contains(String text){
         String key=Rules.normalized(text);
         for(Node n:nodes)if(n.shown()&&(Rules.normalized(n.text).contains(key)||Rules.normalized(n.desc).contains(key)))return true;

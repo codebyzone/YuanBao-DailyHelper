@@ -547,10 +547,13 @@ class Engine {
     }
 
     private static final class ScrollTracker {
+        private final boolean welfare;
         String previous;
         int unchanged;
+        ScrollTracker(){this(false);}
+        ScrollTracker(boolean welfare){this.welfare=welfare;}
         boolean stopped(Ui page){
-            String key=page.scrollFingerprint();
+            String key=welfare?page.welfareScrollFingerprint():page.scrollFingerprint();
             unchanged=key.equals(previous)?unchanged+1:0;
             previous=key;
             return unchanged>=2;
@@ -558,7 +561,7 @@ class Engine {
     }
 
     void scrollWelfareToTop()throws Exception{
-        ScrollTracker tracker=new ScrollTracker();
+        ScrollTracker tracker=new ScrollTracker(true);
         for(int i=0;i<4;i++){
             Ui u=waitPage(4000);
             if(u!=null&&u.atWelfareTop())return;
@@ -610,7 +613,7 @@ class Engine {
             sleep(450);
         }
         scrollWelfareToTop();
-        ScrollTracker tracker=new ScrollTracker();
+        ScrollTracker tracker=new ScrollTracker(true);
         boolean sawMergedFun=false,sawStandaloneSameTemplate=false;
         int steps=0;
         String stopReason="max_steps";

@@ -321,6 +321,31 @@ public class UiTest {
         row(list,null,"去P图 (1/3)",1000);
         ok(!key.equals(list.scrollFingerprint()));
 
+        // Welfare scroll fingerprint ignores auto-scrolling horizontal prize carousels while tracking vertical task anchors and normal cards.
+        Ui welfare=new Ui();
+        Ui.Node promoCard=row(welfare,null,"京东E卡 200元",120);promoCard.rect=new Rect(40,120,240,180);
+        Ui.Node promoCard2=row(welfare,null,"华为手环9 标准版",120);promoCard2.rect=new Rect(260,120,460,180);
+        Ui.Node promoCard3=row(welfare,null,"腾讯视频月卡",120);promoCard3.rect=new Rect(480,120,680,180);
+        Ui.Node funTitle=row(welfare,null,"趣问元宝得积分",360);
+        row(welfare,null,"探索更多任务",760);
+        Ui.Node normalCard=row(welfare,null,"普通卡片0",850);
+        row(welfare,null,"使用写作能力",920);
+        String wfKey=welfare.welfareScrollFingerprint();
+        promoCard.text="QQ超级会员 1天卡";
+        promoCard2.text="QQ超级会员 3天卡";
+        promoCard3.text="京东E卡 5元";
+        ok(wfKey.equals(welfare.welfareScrollFingerprint()));
+        normalCard.text="普通卡片1";
+        ok(!wfKey.equals(welfare.welfareScrollFingerprint()));
+        normalCard.text="普通卡片0";
+        ok(wfKey.equals(welfare.welfareScrollFingerprint()));
+        funTitle.rect=new Rect(48,300,542,348);
+        ok(!wfKey.equals(welfare.welfareScrollFingerprint()));
+        funTitle.rect=new Rect(48,360,542,408);
+        ok(wfKey.equals(welfare.welfareScrollFingerprint()));
+        row(welfare,null,"使用P图能力",1100);
+        ok(!wfKey.equals(welfare.welfareScrollFingerprint()));
+
         Ui mall=new Ui();
         row(mall,null,"15元话费券",600);
         row(mall,null,"兑换",700);
