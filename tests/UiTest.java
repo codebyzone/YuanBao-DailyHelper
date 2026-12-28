@@ -775,7 +775,11 @@ public class UiTest {
         add(voiceChat,"","抽屉页入口","android.widget.ImageView",80);
         add(voiceChat,"智能P图","","android.widget.TextView",900);
         add(voiceChat,"按住 说话","","android.widget.TextView",1500);
+        Ui.Node switchText=add(voiceChat,"","切换成文字输入","android.widget.Button",1500);switchText.clickable=true;
         ok(!voiceChat.photoEditor());ok(voiceChat.chatReady());
+        ok(voiceChat.findVoiceToTextButton()==switchText);
+        add(voiceChat,"","发消息或按住说话...","android.widget.EditText",1500);
+        ok(voiceChat.findVoiceToTextButton()==null);
 
         // Scrolled welfare reward integer must not be misread as wallet points.
         Ui scrolledPts=new Ui();add(scrolledPts,"使用写作能力生成结果","","android.widget.TextView",400);

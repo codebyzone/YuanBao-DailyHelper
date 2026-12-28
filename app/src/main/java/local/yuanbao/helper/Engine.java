@@ -1054,11 +1054,25 @@ class Engine {
 
     String format(int done,int total){return done+"/"+total;}
 
+    Ui ensureTextComposer(Ui page)throws Exception{
+        if(page==null||!page.chatReady()||page.dailyChatComposer()!=null)return page;
+        Ui.Node toggle=page.findVoiceToTextButton();
+        if(toggle==null)return page;
+        log("输入框切换：从语音模式切回文字输入");
+        tapNode(toggle,.5f,false);
+        sleep(450);
+        Ui updated=read();
+        return updated!=null?updated:page;
+    }
+
     boolean waitDailyChat(long timeoutMs)throws Exception{
         long end=now()+timeoutMs;
         while(now()<end){
             Ui cur=waitPage(2000);
-            if(cur!=null && cur.dailyChatComposer()!=null)return true;
+            if(cur!=null && cur.chatReady()){
+                if(cur.dailyChatComposer()==null)cur=ensureTextComposer(cur);
+                if(cur!=null && cur.dailyChatComposer()!=null)return true;
+            }
             sleep(350);
         }
         return false;
@@ -1067,6 +1081,7 @@ class Engine {
     boolean openDailyChat(Ui page)throws Exception{
         for(int step=0;step<3;step++){
             if(page==null)return false;
+            if(page.chatReady()&&page.dailyChatComposer()==null)page=ensureTextComposer(page);
             if(page.dailyChatComposer()!=null)return step>0;
             DisplayMetrics dm=metrics();
             Ui.Node ask=page.findDailyAskButton(dm.widthPixels,dm.heightPixels);
@@ -1120,7 +1135,7 @@ class Engine {
                 continue;
             }
             waitChat();
-            Ui chat=read();
+            Ui chat=ensureTextComposer(read());
             Ui.Node inputBox=chat==null?null:chat.dailyChatComposer();
             if(inputBox==null || chat.generating())continue;
             tapNode(inputBox,.5f,false);
@@ -1721,6 +1736,7 @@ class Engine {
                     return;
                 }
                 if(page.generating())return;
+                if(page.chatReady()&&page.dailyChatComposer()==null)page=ensureTextComposer(page);
                 Ui.Node composer=page.dailyChatComposer();
                 if(composer!=null){
                     tapNode(composer,.5f,false);

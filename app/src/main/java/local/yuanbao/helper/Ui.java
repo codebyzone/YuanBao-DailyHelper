@@ -414,6 +414,18 @@ final class Ui {
     Node dailyChatComposer(){
         return !welfare() && !mallPage() && chatReady()?composer():null;
     }
+    /** Toggle button on voice-input chat bar that switches back to the EditText keyboard composer. */
+    Node findVoiceToTextButton(){
+        if(!chatReady()||composer()!=null)return null;
+        for(String label:new String[]{"切换成文字输入","切换文字输入","切换为文字输入","切换键盘","文字输入"}){
+            Node btn=either(label);
+            if(btn==null)continue;
+            if(btn.clickable)return btn;
+            if(btn.parent!=null&&btn.parent.shown()&&btn.parent.clickable)return btn.parent;
+            return btn;
+        }
+        return null;
+    }
     boolean dailyCompleted(){
         int dailyY=Integer.MAX_VALUE;
         for(Node n:nodes){
