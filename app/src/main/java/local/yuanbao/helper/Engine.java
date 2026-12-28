@@ -1946,7 +1946,17 @@ class Engine {
             Ui sheet=waitPage(2000);
             Ui.Node item=plan.next(sheet);
             if(item!=null){
-                tapNode(item,.5f,false);
+                String chosenTab=plan.effect==null?Rules.normalized(item.text.isEmpty()?item.desc:item.text):"";
+                try{
+                    tapNode(item,.5f,false);
+                }catch(IllegalStateException moved){
+                    if(moved.getMessage()==null||!moved.getMessage().contains("目标已消失或位置变化"))throw moved;
+                    if(plan.effect!=null)plan.effect=null;
+                    else if(!chosenTab.isEmpty())plan.visited.remove(chosenTab);
+                    sleep(350);
+                    stableSince=0;
+                    continue;
+                }
                 if(plan.effect!=null){prepared=true;break;}
                 stableSince=0;
                 continue;
