@@ -461,7 +461,7 @@ final class Ui {
     boolean chatReady(){
         if(drawerOpen()||minePage()||visitorHome()||loginPage()||photoEditor()||either("抽屉页入口")==null)return false;
         for(Node n:nodes)if(n.shown()&&n.cls.equals("android.widget.EditText"))return true;
-        return false;
+        return has("按住说话");
     }
     boolean loading(){return contains("skeleton")&&!welfare()&&!chatReady()&&!drawerOpen();}
     Node current(Node previous){

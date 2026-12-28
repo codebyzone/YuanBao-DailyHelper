@@ -476,7 +476,7 @@ class Engine {
                 log("页面恢复：退出设置页，返回侧边栏");
                 leaveSettings();continue;
             }
-            if(!u.chatReady()&&(u.camera()||u.contains("一次框选一道题")||u.photoEditor()||u.has("智能P图")||lastActivity().endsWith("CameraCaptureActivity"))){
+            if(!u.chatReady()&&(u.camera()||u.contains("一次框选一道题")||u.photoEditor()||lastActivity().endsWith("CameraCaptureActivity"))){
                 log("页面恢复：退出拍题/P图子页");
                 pressBack();continue;
             }

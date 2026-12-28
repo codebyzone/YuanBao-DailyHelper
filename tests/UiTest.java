@@ -770,6 +770,12 @@ public class UiTest {
         add(editor,"精选","","android.widget.TextView",900);
         add(editor,"","输入修图要求","android.widget.EditText",1400);
         ok(editor.photoEditor());ok(!editor.chatReady());
+        // Voice-input chat home ("按住 说话") with an image badge "智能P图" must remain chatReady and not match photoEditor.
+        Ui voiceChat=new Ui();
+        add(voiceChat,"","抽屉页入口","android.widget.ImageView",80);
+        add(voiceChat,"智能P图","","android.widget.TextView",900);
+        add(voiceChat,"按住 说话","","android.widget.TextView",1500);
+        ok(!voiceChat.photoEditor());ok(voiceChat.chatReady());
 
         // Scrolled welfare reward integer must not be misread as wallet points.
         Ui scrolledPts=new Ui();add(scrolledPts,"使用写作能力生成结果","","android.widget.TextView",400);
