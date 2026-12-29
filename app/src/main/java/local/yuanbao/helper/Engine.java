@@ -2781,28 +2781,60 @@ class Engine {
             swipeUp();
         }
         if(logoutBtn==null){log("切号失败：设置页未找到退出登录");return false;}
+        int settingsLogoutY=logoutBtn.rect.centerY();
         tap(logoutBtn);
 
-        // Confirm logout dialog (red "退出登录" button in center dialog, higher than bottom row)
-        long cEnd=now()+6000;
+        // Confirm logout dialog: distinguish dialog button from settings row & retry if tap swallowed by animation
+        long cEnd=now()+12000;
+        long lastDialogTap=0,lastSettingsTap=now();
+        int dialogTaps=0,settingsTaps=1;
         DisplayMetrics dm=metrics();
         while(now()<cEnd){
             Ui u=waitPage(2500);
             if(u!=null){
-                if(u.loginPage())break;
-                List<Ui.Node> btns=u.findAll("退出登录",false);
-                Ui.Node dialogConfirm=null;
-                for(Ui.Node b:btns){
-                    if(b.rect.centerY()<dm.heightPixels*0.78f){dialogConfirm=b;break;}
+                if(u.loginPage()||u.visitorHome())break;
+                boolean inLogoutDialog=u.contains("确认退出登录")||u.contains("退出登录不会丢失");
+                if(inLogoutDialog){
+                    List<Ui.Node> btns=u.findAll("退出登录",false);
+                    Ui.Node dialogConfirm=null;
+                    for(Ui.Node b:btns){
+                        if(Math.abs(b.rect.centerY()-settingsLogoutY)>120||b.rect.centerY()<dm.heightPixels*0.78f){
+                            dialogConfirm=b;break;
+                        }
+                    }
+                    if(dialogConfirm==null){
+                        for(String alt:new String[]{"确认退出","确定"}){
+                            Ui.Node candidate=u.either(alt);
+                            if(candidate!=null){dialogConfirm=candidate;break;}
+                        }
+                    }
+                    if(dialogConfirm!=null&&(now()-lastDialogTap>=1600)&&dialogTaps<3){
+                        dialogTaps++;
+                        lastDialogTap=now();
+                        log("切号：点击确认退出登录（第 "+dialogTaps+" 次）");
+                        tap(dialogConfirm);
+                        sleep(500);
+                        continue;
+                    }
+                }else if(u.settingsPage()&&settingsTaps<2&&(now()-lastSettingsTap>=2500)){
+                    Ui.Node retryLogout=u.either("退出登录");
+                    if(retryLogout!=null){
+                        settingsTaps++;
+                        lastSettingsTap=now();
+                        settingsLogoutY=retryLogout.rect.centerY();
+                        log("切号：未检测到退出确认弹窗，重试点击设置页退出登录（第 "+settingsTaps+" 次）");
+                        tap(retryLogout);
+                        sleep(500);
+                        continue;
+                    }
                 }
-                if(dialogConfirm!=null){tap(dialogConfirm);break;}
             }
             sleep(350);
         }
 
         // Wait for Login page (tap guest "登录" if logout landed on visitor home)
         Ui login=null;
-        long lEnd=now()+12000;
+        long lEnd=now()+15000;
         while(now()<lEnd){
             Ui u=waitPage(3000);
             if(u!=null){
