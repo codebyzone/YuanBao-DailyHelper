@@ -717,11 +717,19 @@ class Engine {
                 }
                 if(welfare)return;
                 if(learning!=null && sendLearningDraft(learning,u))continue;
-                if(u.chatReady()&&!u.generating()){
+                if((u.chatReady()||u.aiLectureReady())&&!u.generating()){
+                    boolean lecture=u.aiLectureReady()&&!u.chatReady();
+                    if(lecture&&(now()-started<3500)){
+                        sleep(500);
+                        continue;
+                    }
                     sleep(1400);
                     Ui next=waitPage(5000);
                     if(learning!=null && sendLearningDraft(learning,next))continue;
-                    if(next!=null&&(next.welfare()||(next.chatReady()&&!next.generating())))return;
+                    if(next!=null&&(next.welfare()||((next.chatReady()||next.aiLectureReady())&&!next.generating()))){
+                        if(lecture)log("AI精讲板书已就绪，提前返回福利中心核对进度（用时 "+((now()-started)/1000)+"s）");
+                        return;
+                    }
                 }
             }else{
                 if(learning!=null)learning.closed=true;

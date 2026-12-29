@@ -475,6 +475,12 @@ final class Ui {
         for(Node n:nodes)if(n.shown()&&n.cls.equals("android.widget.EditText"))return true;
         return has("按住说话");
     }
+    boolean aiLectureReady(){
+        if(drawerOpen()||minePage()||visitorHome()||loginPage()||photoEditor()||welfare())return false;
+        boolean hasBoard=contains("TutorBoard板书");
+        boolean hasFooter=has("按住说话")||contains("内容由AI生成");
+        return hasBoard&&hasFooter;
+    }
     boolean loading(){return contains("skeleton")&&!welfare()&&!chatReady()&&!drawerOpen();}
     Node current(Node previous){
         if(previous==null)return null;
