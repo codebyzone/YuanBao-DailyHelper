@@ -2881,7 +2881,7 @@ class Engine {
         String expectedNick=expected!=null?expected.nickname:"";
         boolean overlayShown=false,attemptedAuth=false;
         String authPackage=Accounts.QQ.equals(targetProvider)?"com.tencent.mobileqq":"com.tencent.mm";
-        long authEnd=now()+90000;
+        long authEnd=now()+90000,externalSince=-1;
         awaitingExternalAuth=true;
         try{
             while(now()<authEnd){
@@ -2900,13 +2900,18 @@ class Engine {
                         return true;
                     }
                 }else if("com.tencent.mobileqq".equals(pkg)||"com.tencent.mm".equals(pkg)){
+                    if(externalSince<0)externalSince=now();
                     Ui ext=Ui.readAnyActive(service);
                     if(ext!=null){
                         if(!attemptedAuth&&!overlayShown&&authPackage.equals(pkg)){
-                            attemptedAuth=true;
-                            if(authorizeExternal(ext,expectedNick,authPackage)){sleep(1800);continue;}
+                            if(authorizeExternal(ext,expectedNick,authPackage)){
+                                attemptedAuth=true;
+                                log("切号：已自动确认 "+Accounts.providerLabel(targetProvider)+" 授权登录（账号匹配）");
+                                sleep(1800);
+                                continue;
+                            }
                         }
-                        if(!overlayShown){
+                        if(!overlayShown&&(attemptedAuth||now()-externalSince>=4000)){
                             overlayShown=true;
                             String label=Accounts.providerLabel(targetProvider);
                             log("切号：等待人工确认 "+label+" 授权登录（已弹出浮窗提醒）");

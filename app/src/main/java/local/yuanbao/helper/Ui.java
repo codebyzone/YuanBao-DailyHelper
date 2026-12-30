@@ -1140,7 +1140,7 @@ final class Ui {
         String nick=Rules.normalized(expectedNick);
         if(nick.isEmpty()||nick.contains("申请使用")||nick.contains("申请获得")||
                 nick.matches("允许|同意|拒绝|取消|头像|昵称|头像和昵称|授权登录|授权登陆|返回|当前账号|微信登录|QQ登录|元宝|腾讯元宝")||
-                !contains("元宝")||containsAny("切换账号","切换帐号","其他账号","其他帐号","选择账号","选择帐号")||
+                !contains("元宝")||containsAny("其他账号","其他帐号","选择账号","选择帐号")||
                 !containsAny("申请使用","申请获得","授权登录","授权登陆","授权以下","申请访问"))return null;
         Node found=null;
         boolean identified=false;
@@ -1162,7 +1162,8 @@ final class Ui {
                 }
                 if(t.contains("当前账号")||t.contains("当前帐号"))return null;
                 if(!t.matches("(腾讯)?元宝(申请使用|申请获得|申请访问|授权登录|授权登陆|授权以下).*|"+
-                        "(腾讯)?元宝|申请使用|申请获得|申请访问|授权以下|授权登录|授权登陆|同意|允许|取消|拒绝|返回|头像|微信登录|QQ登录"))return null;
+                        "(腾讯)?元宝|申请使用|申请获得|申请访问|授权以下|授权登录|授权登陆|同意|允许|取消|拒绝|返回|头像|微信登录|QQ登录|"+
+                        "你的QQ头像和昵称信息|你可以使用不同的头像/昵称登录|创建|QQ头像昵称|切换账号|切换帐号"))return null;
             }
             if(!n.shown()||!n.clickable||promotional(n))continue;
             for(String label:new String[]{"同意","允许","授权登录"}){
