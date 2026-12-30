@@ -1385,9 +1385,12 @@ class Engine {
                 }else sleep(600);
             }
             if(target==null)throw new IllegalStateException("未找到可用的做同款卡片");
-            tap(target,target.rect.height()>Math.round(90*dm.density)?.85f:.5f);
+            boolean tallCard=target.rect.height()>Math.round(90*dm.density);
+            tap(target,tallCard?.85f:.5f);
 
             long end=now()+15000;
+            long tappedAt=now();
+            boolean retriedTap=false;
             Ui detail=null;
             Ui.Node sendBtn=null;
             while(now()<end){
@@ -1395,10 +1398,25 @@ class Engine {
                 if(detail!=null&&!detail.welfare()){
                     sendBtn=detail.findTemplateSendButton(dm.widthPixels,dm.heightPixels);
                     if(sendBtn!=null)break;
+                }else if(detail!=null&&detail.welfare()&&!retriedTap&&now()-tappedAt>=3500){
+                    retriedTap=true;
+                    log("同款模版：点击后仍停留在福利中心，重试点击卡片");
+                    try{
+                        tap(target,tallCard?.88f:.5f);
+                    }catch(IllegalStateException ignored){
+                        gesture(target.rect.left+target.rect.width()*.78f,
+                                target.rect.top+target.rect.height()*(tallCard?.88f:.5f),
+                                target.rect.left+target.rect.width()*.78f,
+                                target.rect.top+target.rect.height()*(tallCard?.88f:.5f),80);
+                    }
                 }
                 sleep(450);
             }
-            if(sendBtn==null||detail==null)throw new IllegalStateException("未找到同款模版发送按钮");
+            if(sendBtn==null||detail==null){
+                String dinfo=detail==null?"page=null":("welfare="+detail.welfare()+", preview="+detail.describe());
+                log("同款模版排查："+dinfo);
+                throw new IllegalStateException("未找到同款模版发送按钮");
+            }
 
             String title=detail.templateTitle(dm.heightPixels);
             String prompt=detail.templatePromptText(dm.heightPixels);
@@ -1496,13 +1514,23 @@ class Engine {
                 log("趣味问答：打开任务卡片");
                 boolean exactAsk=Rules.normalized(pick.text).equals("去提问")||Rules.normalized(pick.desc).equals("去提问");
                 Ui.LearningTurn turn=new Ui.LearningTurn(learningDrafts,pick);
-                tap(pick,exactAsk?.5f:.83f);
-                return turn;
+                try{
+                    tap(pick,exactAsk?.5f:.83f);
+                    return turn;
+                }catch(IllegalStateException moved){
+                    if(moved.getMessage()!=null&&(moved.getMessage().contains("目标已消失")||moved.getMessage().contains("位置变化"))){
+                        log("趣味问答：卡片位置刚变化，等待稳定后重试");
+                        sleep(550);
+                        ui=waitPage(5000);
+                        continue;
+                    }
+                    throw moved;
+                }
             }
             if(anchorVisible&&Rules.cardsBelowHeading(anchorBottom,screen.heightPixels)&&moves++<4){
                 log("趣味问答：标题靠近底部，向上滚动显示卡片");
                 gesture(screen.widthPixels*.5f,screen.heightPixels*.85f,screen.widthPixels*.5f,screen.heightPixels*.53f,450);
-                sleep(800);ui=waitPage(5000);continue;
+                sleep(950);ui=waitPage(5000);continue;
             }
             if(moves++<4)swipeUp();
             else sleep(900);
@@ -1936,6 +1964,31 @@ class Engine {
             tomato=findOrThrowEither("小番茄",12000,0);
         }
         tap(tomato);
+        for(int attempt=1;attempt<=3;attempt++){
+            long waitEnd=now()+3500;
+            boolean leftPicker=false;
+            while(now()<waitEnd){
+                Ui cur=waitPage(2000);
+                if(cur!=null&&!cur.has("本地相册")&&(cur.has("智能P图")||cur.has("实用工具")||cur.has("精选"))){
+                    leftPicker=true;
+                    break;
+                }
+                sleep(300);
+            }
+            if(leftPicker)break;
+            if(attempt<3){
+                Ui retryPick=waitPage(2000);
+                if(retryPick!=null){
+                    Ui.Node t2=retryPick.either("小番茄");
+                    if(t2!=null){
+                        log("P图模板：仍在相册页，重试点击小番茄（第 "+(attempt+1)+" 次）");
+                        try{tap(t2);}catch(IllegalStateException ignored){
+                            gesture(t2.rect.centerX(),t2.rect.centerY(),t2.rect.centerX(),t2.rect.centerY(),80);
+                        }
+                    }
+                }
+            }
+        }
         DisplayMetrics dm=metrics();
         Ui.PhotoPlan plan=new Ui.PhotoPlan(done,dm.widthPixels,dm.heightPixels);
         try{
