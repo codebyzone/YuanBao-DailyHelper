@@ -452,7 +452,7 @@ public class UiTest {
         Ui.Node second=row(auth,null,"当前账号：乙",270);
         ok(auth.authButton("小明同学")==null);
         second.text="切换账号";
-        ok(auth.authButton("小明同学")==null);
+        ok(auth.authButton("小明同学")==allow);
         second.text="其他账号";
         ok(auth.authButton("小明同学")==null);
         second.text="乙";
